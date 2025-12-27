@@ -1,0 +1,47 @@
+name: "grounding_dino_postprocess"
+backend: "python"
+max_batch_size: 0
+
+input [
+  {
+    name: "INPUT_LOGITS"
+    data_type: TYPE_FP32
+    dims: [1, 900, 256]
+  }
+]
+
+input [
+  {
+    name: "INPUT_BBOX"
+    data_type: TYPE_FP32
+    dims: [1, 900, 4]
+  }
+]
+input [
+  {
+    name: "PROMPT"
+    data_type: TYPE_STRING
+    dims: [1]
+  }
+]
+
+output [
+  {
+    name: "OUTPUT_LABELS"
+    data_type: TYPE_STRING
+    dims: [-1]
+  }
+]
+output [
+  {
+    name: "OUTPUT_RES_BBOX"
+    data_type: TYPE_FP32
+    dims: [-1, 4]
+  }
+]
+
+instance_group [
+  {
+    kind: KIND_CPU
+  }
+]

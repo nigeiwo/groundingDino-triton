@@ -1,0 +1,74 @@
+name: "grounding_dino_preprocess"
+backend: "python"
+max_batch_size: 0
+
+input [
+  {
+    name: "INPUT_PIC"
+    data_type: TYPE_UINT8
+    dims: [-1, -1, 3]
+  }
+]
+input [
+  {
+    name: "PROMPT"
+    data_type: TYPE_STRING
+    dims: [1]
+  }
+]
+
+output [
+  {
+    name: "OUTPUT_PIC"
+    data_type: TYPE_FP32
+    dims: [1, 3, 800, 1200]
+  }
+]
+output [
+  {
+    name: "OUTPUT_INPUT_IDS"
+    data_type: TYPE_INT32
+    dims: [1, -1]
+  }
+]
+output [
+  {
+    name: "OUTPUT_ATTEN_MASK"
+    data_type: TYPE_BOOL
+    dims: [1, -1]
+  }
+]
+output [
+  {
+    name: "OUTPUT_POS_IDS"
+    data_type: TYPE_INT32
+    dims: [1, -1]
+  }
+]
+output [
+  {
+    name: "OUTPUT_TYPE_TOKEN_IDS"
+    data_type: TYPE_INT32
+    dims: [1, -1]
+  }
+]
+output [
+  {
+    name: "OUTPUT_TEXT_SELF_ATTEN_MASK"
+    data_type: TYPE_BOOL
+    dims: [1, -1, -1]
+  }
+]
+output [
+  {
+    name: "IMG_SZ_SCALE_FACTOR"
+    data_type: TYPE_FP32
+    dims: [1]
+  }
+]
+
+instance_group [
+  {
+    kind: KIND_CPU
+  }
+]

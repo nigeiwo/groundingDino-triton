@@ -1,0 +1,138 @@
+name: "ensemble_grounding_dino"
+platform: "ensemble"
+
+input [
+  {
+    name: "input_image"
+    data_type: TYPE_UINT8
+    dims: [-1, -1, 3]
+  },
+  {
+    name: "input_prompt"
+    data_type: TYPE_STRING
+    dims: [-1]
+  }
+]
+
+output [
+  {
+    name: "output_labels"
+    data_type: TYPE_STRING
+    dims: [-1]
+  },
+  {
+    name: "output_res_box"
+    data_type: TYPE_FP32
+    dims: [-1, 4]
+  },
+  {
+    name: "img_sz_scale_factor"
+    data_type: TYPE_FP32
+    dims: [1]
+  }
+]
+
+ensemble_scheduling {
+  step [
+    {
+      model_name: "grounding_dino_preprocess"
+      model_version: -1
+      input_map {
+        key: "INPUT_PIC"
+        value: "input_image"
+      }
+      input_map {
+        key: "PROMPT"
+        value: "input_prompt"
+      }
+      output_map {
+        key: "OUTPUT_PIC"
+        value: "output_pic"
+      }
+      output_map {
+        key: "OUTPUT_INPUT_IDS"
+        value: "output_input_ids"
+      }
+      output_map {
+        key: "OUTPUT_ATTEN_MASK"
+        value: "output_atten_mask"
+      }
+      output_map {
+        key: "OUTPUT_POS_IDS"
+        value: "output_pos_ids"
+      }
+      output_map {
+        key: "OUTPUT_TYPE_TOKEN_IDS"
+        value: "output_type_token_ids"
+      }
+      output_map {
+        key: "OUTPUT_TEXT_SELF_ATTEN_MASK"
+        value: "output_text_self_atten_mask"
+      }
+      output_map {
+        key: "IMG_SZ_SCALE_FACTOR"
+        value: "img_sz_scale_factor"
+      }
+    },
+    {
+      model_name: "grounding_dino_swint_ogc"
+      model_version: -1
+      input_map {
+        key: "img"
+        value: "output_pic"
+      }
+      input_map {
+        key: "input_ids"
+        value: "output_input_ids"
+      }
+      input_map {
+        key: "attention_mask"
+        value: "output_atten_mask"
+      }
+      input_map {
+        key: "position_ids"
+        value: "output_pos_ids"
+      }
+      input_map {
+        key: "token_type_ids"
+        value: "output_type_token_ids"
+      }
+      input_map {
+        key: "text_token_mask"
+        value: "output_text_self_atten_mask"
+      }
+      output_map {
+        key: "logits"
+        value: "output_logits"
+      }
+      output_map {
+        key: "boxes"
+        value: "output_bbox"
+      }
+    },
+    {
+      model_name: "grounding_dino_postprocess"
+      model_version: -1
+      input_map {
+        key: "INPUT_LOGITS"
+        value: "output_logits"
+      }
+      input_map {
+        key: "INPUT_BBOX"
+        value: "output_bbox"
+      }
+      input_map {
+        key: "PROMPT"
+        value: "input_prompt"
+      }
+      output_map {
+        key: "OUTPUT_LABELS"
+        value: "output_labels"
+      }
+      output_map {
+        key: "OUTPUT_RES_BBOX"
+        value: "output_res_box"
+      }
+    }
+  ]
+}
